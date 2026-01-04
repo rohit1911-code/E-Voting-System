@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🗳️ E-Voting System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --secondary: #8B5CF6;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --gray: #6B7280;
+            --border: #E5E7EB;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--success));
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Screen Styles */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Card Styles */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #D97706);
+            color: white;
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #DC2626);
+            color: white;
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--gray), #4B5563);
+            color: white;
+        }
+
+        .btn-lg {
+            padding: 20px 40px;
+            font-size: 1.3rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Grid Styles */
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        /* Candidate Card Styles */
+        .candidate-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .candidate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .candidate-card.selected {
+            border-color: var(--success);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.1));
+        }
+
+        .candidate-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .candidate-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .candidate-party {
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        /* Stats Card Styles */
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stats-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        /* Results Styles */
+        .result-item {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateX(5px);
+        }
+
+        .result-rank {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .result-info {
+            flex: 1;
+        }
+
+        .result-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .result-party {
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .result-votes {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .result-percentage {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--success);
+            min-width: 100px;
+            text-align: right;
+        }
+
+        /* Progress Bar */
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideInRight 0.5s ease;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+            border-left: 5px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+            border-left: 5px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
+            border-left: 5px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .grid-4 {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .result-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .result-percentage {
+                text-align: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Animation */
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+        }
+
+        .success-checkmark svg {
+            width: 80px;
+            height: 80px;
+        }
+
+        .success-checkmark .check-icon {
+            stroke: var(--success);
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        @keyframes stroke {
+            100% { stroke-dashoffset: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-vote-yea"></i> E-Voting System</h1>
+            <p>Secure • Transparent • Modern • Efficient</p>
+        </div>
+
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <div class="card">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h2 style="font-size: 2.5rem; font-weight: 700; color: var(--dark); margin-bottom: 15px;">
+                        Welcome to the Future of Voting
+                    </h2>
+                    <p style="font-size: 1.2rem; color: var(--gray);">
+                        Experience democracy with cutting-edge technology and beautiful design
+                    </p>
+                </div>
+
+                <div class="grid grid-4" style="max-width: 1000px; margin: 0 auto;">
+                    <div style="text-align: center;">
+                        <div class="btn btn-primary btn-lg" onclick="showScreen('adminLogin')" style="width: 100%;">
+                            <i class="fas fa-user-shield"></i>
+                            Admin Login
+                        </div>
+                        <p style="margin-top: 15px; color: var(--gray); font-size: 0.9rem;">
+                            Manage the entire voting system
+                        </p>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <div class="btn btn-success btn-lg" onclick="showScreen('voterLogin')" style="width: 100%;">
+                            <i class="fas fa-user"></i>
+                            Voter Login
+                        </div>
+                        <p style="margin-top: 15px; color: var(--gray); font-size: 0.9rem;">
+                            Cast your vote securely
+                        </p>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <div class="btn btn-warning btn-lg" onclick="showScreen('voterRegistration')" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i>
+                            Register to Vote
+                        </div>
+                        <p style="margin-top: 15px; color: var(--gray); font-size: 0.9rem;">
+                            New voter registration
+                        </p>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <div class="btn btn-warning btn-lg" onclick="showScreen('results')" style="width: 100%;">
+                            <i class="fas fa-chart-bar"></i>
+                            View Results
+                        </div>
+                        <p style="margin-top: 15px; color: var(--gray); font-size: 0.9rem;">
+                            Live election results
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="card">
+                <h3 style="text-align: center; font-size: 1.8rem; font-weight: 700; color: var(--dark); margin-bottom: 30px;">
+                    Why Choose Our System?
+                </h3>
+                <div class="grid grid-4">
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="stats-label">Secure</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <div class="stats-label">Fast</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="stats-label">Responsive</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stats-label">Real-time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voter Registration Screen -->
+        <div id="voterRegistration" class="screen">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i class="fas fa-user-plus" style="font-size: 4rem; color: var(--success); margin-bottom: 15px;"></i>
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">Voter Registration</h2>
+                    <p style="color: var(--gray); margin-top: 10px;">Register to participate in the election</p>
+                </div>
+
+                <div id="registrationAlert"></div>
+
+                <form onsubmit="registerVoter(event)">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="voterName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="voterEmail" placeholder="Enter your email" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="voterPhone" placeholder="Enter phone number" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="voterDob" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" id="voterAddress" placeholder="Enter your address" rows="3" required></textarea>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="voterRegPassword" placeholder="Create a password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="voterRegConfirmPassword" placeholder="Confirm password" required>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="submit" class="btn btn-success btn-lg" style="flex: 1;">
+                            <i class="fas fa-user-check"></i>
+                            Register Now
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('homeScreen')">
+                            <i class="fas fa-arrow-left"></i>
+                            Back
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Login Screen -->
+        <div id="adminLogin" class="screen">
+            <div class="card" style="max-width: 500px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i class="fas fa-user-shield" style="font-size: 4rem; color: var(--primary); margin-bottom: 15px;"></i>
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">Administrator Login</h2>
+                </div>
+
+                <form onsubmit="adminLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="adminUsername" placeholder="Enter admin username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="adminPassword" placeholder="Enter admin password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 15px;">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login to Admin Panel
+                    </button>
+                </form>
+
+                <div style="text-align: center;">
+                    <button class="btn btn-secondary" onclick="showScreen('homeScreen')">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Home
+                    </button>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: rgba(99, 102, 241, 0.05); border-radius: 8px; text-align: center;">
+                    <p style="color: var(--gray); font-size: 0.9rem; margin: 0;">
+                        <i class="fas fa-info-circle"></i>
+                        Default credentials: admin / admin123
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voter Login Screen -->
+        <div id="voterLogin" class="screen">
+            <div class="card" style="max-width: 500px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i class="fas fa-user" style="font-size: 4rem; color: var(--success); margin-bottom: 15px;"></i>
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">Voter Login</h2>
+                </div>
+
+                <form onsubmit="voterLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Voter ID</label>
+                        <input type="text" class="form-control" id="voterId" placeholder="Enter your voter ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="voterPassword" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success" style="width: 100%; margin-bottom: 15px;">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login to Vote
+                    </button>
+                </form>
+
+                <div style="text-align: center;">
+                    <button class="btn btn-secondary" onclick="showScreen('homeScreen')">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Home
+                    </button>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: rgba(16, 185, 129, 0.05); border-radius: 8px; text-align: center;">
+                    <p style="color: var(--gray); font-size: 0.9rem; margin: 0;">
+                        <i class="fas fa-info-circle"></i>
+                        Sample voter: V001 / alice123
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Screen -->
+        <div id="adminPanel" class="screen">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">
+                        <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+                    </h2>
+                    <button class="btn btn-secondary" onclick="showScreen('homeScreen')">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-4" style="margin-bottom: 40px;">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stats-value" id="totalVoters">0</div>
+                        <div class="stats-label">Total Voters</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--success), #059669);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stats-value" id="votedCount">0</div>
+                        <div class="stats-label">Voted</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--warning), #D97706);">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="stats-value" id="totalCandidates">0</div>
+                        <div class="stats-label">Candidates</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--danger), #DC2626);">
+                            <i class="fas fa-poll"></i>
+                        </div>
+                        <div class="stats-value" id="totalVotes">0</div>
+                        <div class="stats-label">Total Votes</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="nav">
+                    <button class="nav-btn active" onclick="showAdminSection('overview')">
+                        <i class="fas fa-chart-pie"></i> Overview
+                    </button>
+                    <button class="nav-btn" onclick="showAdminSection('voters')">
+                        <i class="fas fa-users"></i> Voters
+                    </button>
+                    <button class="nav-btn" onclick="showAdminSection('candidates')">
+                        <i class="fas fa-user-tie"></i> Candidates
+                    </button>
+                    <button class="nav-btn" onclick="showAdminSection('results')">
+                        <i class="fas fa-chart-bar"></i> Results
+                    </button>
+                </div>
+
+                <!-- Admin Sections -->
+                <div id="adminOverview" class="admin-section">
+                    <h3 style="margin-bottom: 20px; color: var(--dark);">System Overview</h3>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Welcome to the admin dashboard. Monitor voting activity and manage the election system.</span>
+                    </div>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-danger" onclick="showScreen('addAdmin')">
+                            <i class="fas fa-user-shield"></i>
+                            Add Admin
+                        </button>
+                        <button class="btn btn-warning" onclick="resetElection()">
+                            <i class="fas fa-redo"></i>
+                            Reset Election
+                        </button>
+                        <button class="btn btn-primary" onclick="showScreen('results')">
+                            <i class="fas fa-chart-bar"></i>
+                            View Results
+                        </button>
+                    </div>
+                </div>
+
+                <div id="adminVoters" class="admin-section" style="display: none;">
+                    <h3 style="margin-bottom: 20px; color: var(--dark);">Voter Management</h3>
+                    <div id="votersList"></div>
+                </div>
+
+                <div id="adminCandidates" class="admin-section" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="color: var(--dark);">Candidate Management</h3>
+                        <button class="btn btn-primary" onclick="showScreen('addCandidate')">
+                            <i class="fas fa-plus"></i>
+                            Add Candidate
+                        </button>
+                    </div>
+                    <div id="candidatesList"></div>
+                </div>
+
+                <div id="adminResults" class="admin-section" style="display: none;">
+                    <h3 style="margin-bottom: 20px; color: var(--dark);">Election Results</h3>
+                    <div id="adminResultsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voting Booth Screen -->
+        <div id="votingBooth" class="screen">
+            <div class="card">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i class="fas fa-vote-yea" style="font-size: 4rem; color: var(--success); margin-bottom: 15px;"></i>
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">Voting Booth</h2>
+                    <p style="color: var(--gray); font-size: 1.1rem;" id="voterWelcome"></p>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span><strong>Important:</strong> Please select your preferred candidate carefully. You can only vote once in this election.</span>
+                </div>
+
+                <div class="grid grid-2" id="candidatesGrid" style="margin-bottom: 30px;"></div>
+
+                <div style="text-align: center;">
+                    <button class="btn btn-success btn-lg" id="castVoteBtn" onclick="castVote()" disabled>
+                        <i class="fas fa-check-circle"></i>
+                        Cast My Vote
+                    </button>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-secondary" onclick="showScreen('homeScreen')">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Home
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Candidate Screen (Admin Only) -->
+        <div id="addCandidate" class="screen">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i class="fas fa-user-plus" style="font-size: 4rem; color: var(--primary); margin-bottom: 15px;"></i>
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">Add New Candidate</h2>
+                    <p style="color: var(--gray); margin-top: 10px;">Register a new candidate for the election</p>
+                </div>
+
+                <div id="addCandidateAlert"></div>
+
+                <form onsubmit="addCandidate(event)">
+                    <div class="form-group">
+                        <label class="form-label">Candidate Name</label>
+                        <input type="text" class="form-control" id="candidateName" placeholder="Enter candidate's full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Political Party</label>
+                        <input type="text" class="form-control" id="candidateParty" placeholder="Enter political party name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Party Color</label>
+                        <select class="form-control" id="candidateColor" required>
+                            <option value="">Select a color</option>
+                            <option value="#6366F1">Blue</option>
+                            <option value="#EF4444">Red</option>
+                            <option value="#10B981">Green</option>
+                            <option value="#8B5CF6">Purple</option>
+                            <option value="#F59E0B">Orange</option>
+                            <option value="#EC4899">Pink</option>
+                            <option value="#14B8A6">Teal</option>
+                            <option value="#6B7280">Gray</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="candidateDescription" placeholder="Brief description of the candidate" rows="3"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="submit" class="btn btn-primary btn-lg" style="flex: 1;">
+                            <i class="fas fa-plus-circle"></i>
+                            Add Candidate
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg" onclick="showAdminSection('adminCandidates')">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Candidates
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Admin Screen (Admin Only) -->
+        <div id="addAdmin" class="screen">
+            <div class="card" style="max-width: 500px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i class="fas fa-user-shield" style="font-size: 4rem; color: var(--danger); margin-bottom: 15px;"></i>
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">Add New Admin</h2>
+                    <p style="color: var(--gray); margin-top: 10px;">Create a new administrator account</p>
+                </div>
+
+                <div id="addAdminAlert"></div>
+
+                <form onsubmit="addAdmin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Admin Username</label>
+                        <input type="text" class="form-control" id="newAdminUsername" placeholder="Enter admin username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Admin Password</label>
+                        <input type="password" class="form-control" id="newAdminPassword" placeholder="Enter admin password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" id="newAdminConfirmPassword" placeholder="Confirm admin password" required>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="submit" class="btn btn-danger btn-lg" style="flex: 1;">
+                            <i class="fas fa-user-shield"></i>
+                            Add Admin
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('adminPanel')">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Admin Panel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results" class="screen">
+            <div class="card">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i class="fas fa-chart-bar" style="font-size: 4rem; color: var(--warning); margin-bottom: 15px;"></i>
+                    <h2 style="font-size: 2rem; font-weight: 700; color: var(--dark);">Election Results</h2>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="grid grid-4" style="margin-bottom: 40px;">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                            <i class="fas fa-poll"></i>
+                        </div>
+                        <div class="stats-value" id="resultsTotalVotes">0</div>
+                        <div class="stats-label">Total Votes</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--success), #059669);">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="stats-value" id="resultsCandidates">0</div>
+                        <div class="stats-label">Candidates</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--warning), #D97706);">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stats-value" id="resultsTurnout">0%</div>
+                        <div class="stats-label">Turnout</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--danger), #DC2626);">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stats-value" id="resultsLeader">-</div>
+                        <div class="stats-label">Leader</div>
+                    </div>
+                </div>
+
+                <!-- Results List -->
+                <div id="resultsList"></div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="exportResults()">
+                        <i class="fas fa-download"></i>
+                        Export Results
+                    </button>
+                    <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="margin-left: 15px;">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Home
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Screen -->
+        <div id="successScreen" class="screen">
+            <div class="card" style="text-align: center; max-width: 600px; margin: 0 auto;">
+                <div class="success-checkmark">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                        <circle class="check-icon" cx="26" cy="26" r="25" fill="none"/>
+                        <path class="check-icon" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                    </svg>
+                </div>
+                
+                <h2 style="font-size: 2.5rem; font-weight: 700; color: var(--success); margin-bottom: 15px;">
+                    Vote Successfully Cast!
+                </h2>
+                
+                <p style="font-size: 1.2rem; color: var(--gray); margin-bottom: 10px;" id="successMessage"></p>
+                
+                <p style="color: var(--gray); margin-bottom: 30px;">
+                    Thank you for participating in the democratic process
+                </p>
+                
+                <div class="alert alert-success" style="text-align: left;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Your vote has been securely recorded and will be counted in the final results.</span>
+                </div>
+                
+                <button class="btn btn-primary btn-lg" onclick="showScreen('homeScreen')">
+                    <i class="fas fa-home"></i>
+                    Return to Home
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database simulation
+        let database = {
+            admin: { username: 'admin', password: 'admin123' },
+            voters: [
+                { id: 'V001', name: 'Alice Thompson', password: 'alice123', hasVoted: false },
+                { id: 'V002', name: 'Bob Martinez', password: 'bob456', hasVoted: false },
+                { id: 'V003', name: 'Carol Lee', password: 'carol789', hasVoted: false },
+                { id: 'V004', name: 'David Kim', password: 'david321', hasVoted: false },
+                { id: 'V005', name: 'Eva Rodriguez', password: 'eva654', hasVoted: false },
+                { id: 'V006', name: 'Frank Chen', password: 'frank987', hasVoted: false },
+                { id: 'V007', name: 'Grace Liu', password: 'grace111', hasVoted: false },
+                { id: 'V008', name: 'Henry Taylor', password: 'henry222', hasVoted: false }
+            ],
+            candidates: [
+                { id: 'C001', name: 'Alexander Chen', party: 'Progressive Party', votes: 45, color: '#6366F1' },
+                { id: 'C002', name: 'Sarah Williams', party: 'Conservative Alliance', votes: 38, color: '#EF4444' },
+                { id: 'C003', name: 'Michael Rodriguez', party: 'Green Future', votes: 28, color: '#10B981' },
+                { id: 'C004', name: 'Emily Johnson', party: 'Independent', votes: 22, color: '#8B5CF6' },
+                { id: 'C005', name: 'David Kim', party: 'Liberal Democrats', votes: 15, color: '#F59E0B' }
+            ],
+            votes: []
+        };
+
+        let currentUser = null;
+        let selectedCandidate = null;
+
+        // Initialize with sample data
+        function initializeSampleData() {
+            // Add some sample votes
+            database.voters[0].hasVoted = true;
+            database.voters[1].hasVoted = true;
+            database.voters[2].hasVoted = true;
+            
+            database.votes.push(
+                { voterId: 'V001', candidateId: 'C001', timestamp: new Date().toISOString() },
+                { voterId: 'V002', candidateId: 'C002', timestamp: new Date().toISOString() },
+                { voterId: 'V003', candidateId: 'C001', timestamp: new Date().toISOString() }
+            );
+        }
+
+        // Screen management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            // Load data when showing specific screens
+            if (screenId === 'adminPanel') {
+                loadAdminStats();
+                showAdminSection('overview');
+            } else if (screenId === 'results') {
+                loadResults();
+            }
+        }
+
+        // Admin login
+        function adminLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (username === database.admin.username && password === database.admin.password) {
+                currentUser = { type: 'admin', username: username };
+                showAlert('Login successful! Welcome to the admin panel.', 'success');
+                showScreen('adminPanel');
+            } else {
+                showAlert('Invalid username or password', 'error');
+            }
+        }
+
+        // Voter login
+        function voterLogin(event) {
+            event.preventDefault();
+            
+            const voterId = document.getElementById('voterId').value;
+            const password = document.getElementById('voterPassword').value;
+            
+            const voter = database.voters.find(v => v.id === voterId && v.password === password);
+            
+            if (voter) {
+                if (voter.hasVoted) {
+                    showAlert('You have already cast your vote in this election.', 'error');
+                    return;
+                }
+                
+                currentUser = { type: 'voter', ...voter };
+                showAlert('Login successful! Welcome to the voting booth.', 'success');
+                showVotingBooth();
+            } else {
+                showAlert('Invalid Voter ID or password', 'error');
+            }
+        }
+
+        // Show voting booth
+        function showVotingBooth() {
+            document.getElementById('voterWelcome').textContent = `Welcome, ${currentUser.name}! (ID: ${currentUser.id})`;
+            loadCandidates();
+            showScreen('votingBooth');
+        }
+
+        // Load candidates
+        function loadCandidates() {
+            const grid = document.getElementById('candidatesGrid');
+            grid.innerHTML = '';
+            
+            database.candidates.forEach(candidate => {
+                const card = document.createElement('div');
+                card.className = 'candidate-card';
+                card.onclick = () => selectCandidate(candidate.id);
+                
+                card.innerHTML = `
+                    <div class="candidate-avatar" style="background: ${candidate.color};">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="candidate-name">${candidate.name}</div>
+                    <div class="candidate-party">${candidate.party}</div>
+                    <div style="color: var(--gray); font-size: 0.9rem; margin-top: 10px;">
+                        <i class="fas fa-fingerprint"></i> ID: ${candidate.id}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Select candidate
+        function selectCandidate(candidateId) {
+            selectedCandidate = candidateId;
+            
+            document.querySelectorAll('.candidate-card').forEach((card, index) => {
+                if (database.candidates[index].id === candidateId) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            
+            document.getElementById('castVoteBtn').disabled = false;
+        }
+
+        // Cast vote
+        function castVote() {
+            if (!selectedCandidate) {
+                showAlert('Please select a candidate', 'error');
+                return;
+            }
+            
+            const candidate = database.candidates.find(c => c.id === selectedCandidate);
+            
+            // Update vote count
+            candidate.votes++;
+            
+            // Mark voter as voted
+            const voter = database.voters.find(v => v.id === currentUser.id);
+            voter.hasVoted = true;
+            
+            // Add to votes log
+            database.votes.push({
+                voterId: currentUser.id,
+                candidateId: selectedCandidate,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Show success screen
+            document.getElementById('successMessage').textContent = `Your vote for ${candidate.name} has been securely recorded.`;
+            showScreen('successScreen');
+            
+            // Reset after delay
+            setTimeout(() => {
+                currentUser = null;
+                selectedCandidate = null;
+                showScreen('homeScreen');
+            }, 5000);
+        }
+
+        // Load admin stats
+        function loadAdminStats() {
+            const totalVoters = database.voters.length;
+            const votedCount = database.voters.filter(v => v.hasVoted).length;
+            const totalCandidates = database.candidates.length;
+            const totalVotes = database.candidates.reduce((sum, c) => sum + c.votes, 0);
+            
+            document.getElementById('totalVoters').textContent = totalVoters;
+            document.getElementById('votedCount').textContent = votedCount;
+            document.getElementById('totalCandidates').textContent = totalCandidates;
+            document.getElementById('totalVotes').textContent = totalVotes;
+        }
+
+        // Show admin section
+        function showAdminSection(section) {
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1)).style.display = 'block';
+            
+            // Load section data
+            if (section === 'voters') {
+                loadVotersList();
+            } else if (section === 'candidates') {
+                loadCandidatesList();
+            } else if (section === 'results') {
+                loadAdminResults();
+            }
+        }
+
+        // Load voters list
+        function loadVotersList() {
+            const list = document.getElementById('votersList');
+            list.innerHTML = `
+                <div class="grid grid-2">
+                    ${database.voters.map(voter => `
+                        <div class="result-item">
+                            <div class="result-rank" style="background: ${voter.hasVoted ? 'var(--success)' : 'var(--gray)'};">
+                                <i class="fas fa-${voter.hasVoted ? 'check' : 'clock'}"></i>
+                            </div>
+                            <div class="result-info">
+                                <div class="result-name">${voter.name}</div>
+                                <div class="result-party">ID: ${voter.id}</div>
+                                <div class="result-votes">Status: ${voter.hasVoted ? 'Voted' : 'Not Voted'}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Load candidates list
+        function loadCandidatesList() {
+            const list = document.getElementById('candidatesList');
+            list.innerHTML = `
+                <div class="grid grid-2">
+                    ${database.candidates.map(candidate => `
+                        <div class="result-item">
+                            <div class="result-rank" style="background: ${candidate.color};">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="result-info">
+                                <div class="result-name">${candidate.name}</div>
+                                <div class="result-party">${candidate.party}</div>
+                                <div class="result-votes">Votes: ${candidate.votes}</div>
+                            </div>
+                            <div class="result-percentage">${candidate.votes}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Load admin results
+        function loadAdminResults() {
+            const list = document.getElementById('adminResultsList');
+            const sortedCandidates = [...database.candidates].sort((a, b) => b.votes - a.votes);
+            const totalVotes = sortedCandidates.reduce((sum, c) => sum + c.votes, 0);
+            
+            list.innerHTML = sortedCandidates.map((candidate, index) => {
+                const percentage = totalVotes > 0 ? ((candidate.votes / totalVotes) * 100).toFixed(1) : 0;
+                return `
+                    <div class="result-item">
+                        <div class="result-rank">#${index + 1}</div>
+                        <div class="result-info">
+                            <div class="result-name">${candidate.name}</div>
+                            <div class="result-party">${candidate.party}</div>
+                            <div class="result-votes">${candidate.votes} votes</div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: ${percentage}%; background: ${candidate.color};"></div>
+                            </div>
+                        </div>
+                        <div class="result-percentage">${percentage}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load results
+        function loadResults() {
+            const sortedCandidates = [...database.candidates].sort((a, b) => b.votes - a.votes);
+            const totalVotes = sortedCandidates.reduce((sum, c) => sum + c.votes, 0);
+            const totalVoters = database.voters.length;
+            const votedCount = database.voters.filter(v => v.hasVoted).length;
+            const turnout = totalVoters > 0 ? ((votedCount / totalVoters) * 100).toFixed(1) : 0;
+            
+            // Update stats
+            document.getElementById('resultsTotalVotes').textContent = totalVotes;
+            document.getElementById('resultsCandidates').textContent = sortedCandidates.length;
+            document.getElementById('resultsTurnout').textContent = turnout + '%';
+            document.getElementById('resultsLeader').textContent = sortedCandidates[0]?.name.substring(0, 8) + '..' || '-';
+            
+            // Update results list
+            const list = document.getElementById('resultsList');
+            list.innerHTML = sortedCandidates.map((candidate, index) => {
+                const percentage = totalVotes > 0 ? ((candidate.votes / totalVotes) * 100).toFixed(1) : 0;
+                return `
+                    <div class="result-item">
+                        <div class="result-rank">#${index + 1}</div>
+                        <div class="result-info">
+                            <div class="result-name">${candidate.name}</div>
+                            <div class="result-party">${candidate.party}</div>
+                            <div class="result-votes">${candidate.votes} votes</div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: ${percentage}%; background: ${candidate.color};"></div>
+                            </div>
+                        </div>
+                        <div class="result-percentage">${percentage}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Export results
+        function exportResults() {
+            const sortedCandidates = [...database.candidates].sort((a, b) => b.votes - a.votes);
+            const totalVotes = sortedCandidates.reduce((sum, c) => sum + c.votes, 0);
+            
+            let csv = 'Rank,Candidate ID,Name,Party,Votes,Percentage\n';
+            
+            sortedCandidates.forEach((candidate, index) => {
+                const percentage = totalVotes > 0 ? ((candidate.votes / totalVotes) * 100).toFixed(2) : 0;
+                csv += `${index + 1},${candidate.id},${candidate.name},${candidate.party},${candidate.votes},${percentage}%\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'election_results.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showAlert('Results exported successfully!', 'success');
+        }
+
+        // Reset election
+        function resetElection() {
+            if (confirm('Are you sure you want to reset the election? This will clear all votes and cannot be undone.')) {
+                database.candidates.forEach(candidate => {
+                    candidate.votes = 0;
+                });
+                database.voters.forEach(voter => {
+                    voter.hasVoted = false;
+                });
+                database.votes = [];
+                
+                showAlert('Election reset successfully!', 'success');
+                loadAdminStats();
+            }
+        }
+
+        // Voter Registration Function
+        function registerVoter(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('voterName').value;
+            const email = document.getElementById('voterEmail').value;
+            const phone = document.getElementById('voterPhone').value;
+            const dob = document.getElementById('voterDob').value;
+            const address = document.getElementById('voterAddress').value;
+            const password = document.getElementById('voterRegPassword').value;
+            const confirmPassword = document.getElementById('voterRegConfirmPassword').value;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match!', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters long!', 'error');
+                return;
+            }
+            
+            // Generate new voter ID
+            const newVoterId = 'V' + String(database.voters.length + 1).padStart(3, '0');
+            
+            // Check if email already exists
+            const existingVoter = database.voters.find(v => v.email === email);
+            if (existingVoter) {
+                showAlert('A voter with this email already exists!', 'error');
+                return;
+            }
+            
+            // Create new voter
+            const newVoter = {
+                id: newVoterId,
+                name: name,
+                email: email,
+                phone: phone,
+                dob: dob,
+                address: address,
+                password: password,
+                hasVoted: false,
+                registeredAt: new Date().toISOString()
+            };
+            
+            // Add to database
+            database.voters.push(newVoter);
+            
+            // Show success message
+            showAlert(`Registration successful! Your Voter ID is: ${newVoterId}`, 'success');
+            
+            // Clear form
+            document.getElementById('voterName').value = '';
+            document.getElementById('voterEmail').value = '';
+            document.getElementById('voterPhone').value = '';
+            document.getElementById('voterDob').value = '';
+            document.getElementById('voterAddress').value = '';
+            document.getElementById('voterRegPassword').value = '';
+            document.getElementById('voterRegConfirmPassword').value = '';
+            
+            // Redirect to voter login after 2 seconds
+            setTimeout(() => {
+                showScreen('voterLogin');
+            }, 2000);
+        }
+
+        // Add Candidate Function (Admin Only)
+        function addCandidate(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('candidateName').value;
+            const party = document.getElementById('candidateParty').value;
+            const color = document.getElementById('candidateColor').value;
+            const description = document.getElementById('candidateDescription').value;
+            
+            // Validation
+            if (!name || !party || !color) {
+                showAlert('Please fill in all required fields!', 'error');
+                return;
+            }
+            
+            // Generate new candidate ID
+            const newCandidateId = 'C' + String(database.candidates.length + 1).padStart(3, '0');
+            
+            // Create new candidate
+            const newCandidate = {
+                id: newCandidateId,
+                name: name,
+                party: party,
+                color: color,
+                description: description,
+                votes: 0,
+                addedAt: new Date().toISOString()
+            };
+            
+            // Add to database
+            database.candidates.push(newCandidate);
+            
+            // Show success message
+            showAlert(`Candidate "${name}" added successfully!`, 'success');
+            
+            // Clear form
+            document.getElementById('candidateName').value = '';
+            document.getElementById('candidateParty').value = '';
+            document.getElementById('candidateColor').value = '';
+            document.getElementById('candidateDescription').value = '';
+            
+            // Redirect back to candidates list after 2 seconds
+            setTimeout(() => {
+                showScreen('adminPanel');
+                showAdminSection('adminCandidates');
+                loadCandidates();
+            }, 2000);
+        }
+
+        // Add Admin Function (Admin Only)
+        function addAdmin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('newAdminUsername').value;
+            const password = document.getElementById('newAdminPassword').value;
+            const confirmPassword = document.getElementById('newAdminConfirmPassword').value;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match!', 'error');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showAlert('Admin password must be at least 8 characters long!', 'error');
+                return;
+            }
+            
+            // Check if username already exists
+            if (database.admin[username]) {
+                showAlert('An admin with this username already exists!', 'error');
+                return;
+            }
+            
+            // Add new admin
+            database.admin[username] = {
+                username: username,
+                password: password,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Show success message
+            showAlert(`Admin "${username}" added successfully!`, 'success');
+            
+            // Clear form
+            document.getElementById('newAdminUsername').value = '';
+            document.getElementById('newAdminPassword').value = '';
+            document.getElementById('newAdminConfirmPassword').value = '';
+            
+            // Redirect back to admin panel after 2 seconds
+            setTimeout(() => {
+                showScreen('adminPanel');
+                showAdminSection('adminOverview');
+            }, 2000);
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '1000';
+            alertDiv.style.maxWidth = '400px';
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSampleData();
+        });
+    </script>
+</body>
+</html>
